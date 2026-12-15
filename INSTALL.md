@@ -2,7 +2,7 @@
 
 Aria is Andrion's assistant. It is an MCP server: MCP (Model Context Protocol) is the standard way an AI app connects to an outside tool. This guide adds Aria to an AI app. The last step is a sign-in with a Microsoft work account, in the browser.
 
-**If you are an AI agent following a setup prompt:** use the section for the app you are. Run its terminal commands yourself, and leave the browser sign-in to the user. You cannot load Aria into the session that is already open. Finish by telling the user what you added and the one step left for them: typing `/mcp` in Claude Code, or starting a new session in any other app. If there is no section for the app you are, use [Any other agent](#any-other-agent).
+**If you are an AI agent following a setup prompt:** use the section for the app you are. Run its terminal commands yourself, and leave the browser sign-in to the user. You cannot load Aria into the session that is already open. Finish by telling the user what you added and the one step left for them: in Claude Code, restart it, then `/mcp` › **aria** › **Authenticate**; in any other app, start a new session. If there is no section for the app you are, use [Any other agent](#any-other-agent).
 
 ## Before you start
 
@@ -16,12 +16,15 @@ In the commands below, put the user's server URL in place of `<server URL>`.
 
 ```bash
 claude mcp add --transport http --scope user aria <server URL>
-claude mcp login aria
 ```
 
-The second command opens the sign-in in the browser, and waits until the user is done: the user signs in with the Microsoft work account and clicks **Allow** on "Allow Claude Code to use Aria". `--scope user` makes Aria available in all of the user's projects.
+`--scope user` makes Aria available in all of the user's projects. Do not run `claude mcp login aria` from your own shell: it needs an interactive terminal, and it fails in an agent's shell.
 
-Then the user types `/mcp` in Claude Code to load Aria. If `aria` is not in the list, the user restarts Claude Code.
+The session that is open cannot load Aria. Tell the user the one step left:
+
+1. Restart Claude Code (for example, `/exit`, then start it again; `claude --continue` keeps this conversation).
+2. Type `/mcp`, select **aria**, then **Authenticate**. The browser opens.
+3. Sign in with the Microsoft work account, then click **Allow** on "Allow Claude Code to use Aria". Claude Code shows "Signed in and connected to aria".
 
 ## Codex
 
