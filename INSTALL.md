@@ -1,106 +1,97 @@
-# Install Aria: a guide for AI agents
+# Install Aria
 
-You are an AI agent (Claude Code, Codex, or another assistant). The user wants to connect **Aria**, Andrion's assistant, to the app they are using now. Follow this guide step by step.
+Aria is Andrion's assistant. It is an MCP server: MCP (Model Context Protocol) is the standard way an AI app connects to an outside tool. This guide adds Aria to an AI app. The last step is a sign-in with a Microsoft work account, in the browser.
 
-Aria is an MCP server. MCP means Model Context Protocol: the standard way an AI app connects to an outside tool. The user signs in to Aria with their Microsoft work account. You never see the password or the token.
+**If you are an AI agent following a setup prompt:** use the section for the app you are. Run its terminal commands yourself, and leave the browser sign-in to the user. You cannot load Aria into the session that is already open. Finish by telling the user what you added and the one step left for them: typing `/mcp` in Claude Code, or starting a new session in any other app. If there is no section for the app you are, use [Any other agent](#any-other-agent).
 
 ## Before you start
 
-1. **Get the server URL from the user's message.** It ends in `/api/v2/mcp`, for example `https://<their Andrion address>/api/v2/mcp`. If the message has no URL, ask the user for it. Do not guess it, and do not use an example address.
-2. **Find out which app you are in.** Use the section for that app: [Claude Code](#claude-code), [Codex](#codex), [Claude (claude.ai and the Claude apps)](#claude-claudeai-and-the-claude-apps), [ChatGPT](#chatgpt), or [Other MCP clients](#other-mcp-clients).
-3. **The server name is `aria`.** Use this name in every command.
+- **The server URL comes from the user's prompt.** It ends in `/api/v2/mcp`. If the prompt has no URL, ask the user for it. Do not guess it, and do not use an example address.
+- **The server name is `aria`.** Use this name in every command.
+- **Rules:** do only the steps in this guide. Do not write code, scripts or a test client, and do not call the server yourself. Never ask for, type or store a password, a token or a client secret. If a step fails, show the user the exact command and the exact error, then stop. If a server named `aria` already exists with another URL, ask the user before you replace it.
 
-## Rules for the agent
-
-- Do only the steps in this guide. Do not write code, scripts or a test client, and do not call the server yourself (no `curl`, no fetch).
-- Do not guess. If a step fails, show the user the exact command and the exact error. Then stop and ask what to do.
-- Never ask for, type or store a password, a token or a client secret. The user signs in in their own browser.
-- If a server named `aria` already exists with another URL, ask the user before you replace it.
+In the commands below, put the user's server URL in place of `<server URL>`.
 
 ## Claude Code
 
-1. Run this command. Put the user's server URL in place of `<server URL>`:
+```bash
+claude mcp add --transport http --scope user aria <server URL>
+claude mcp login aria
+```
 
-   ```sh
-   claude mcp add --transport http --scope user aria <server URL>
-   ```
+The second command opens the sign-in in the browser, and waits until the user is done: the user signs in with the Microsoft work account and clicks **Allow** on "Allow Claude Code to use Aria". `--scope user` makes Aria available in all of the user's projects.
 
-   `--scope user` makes Aria available in all of the user's projects.
-2. Tell the user to do these steps:
-   1. Type `/mcp` in Claude Code. If `aria` is not in the list, restart Claude Code first, then type `/mcp` again.
-   2. Select **aria**, then **Authenticate**. A browser window opens.
-   3. Sign in with the Microsoft work account.
-   4. On the page "Allow Claude Code to use Aria", click **Allow**.
-   5. Go back to Claude Code. `/mcp` shows aria as connected.
-3. Go to [Check the connection](#check-the-connection).
+Then the user types `/mcp` in Claude Code to load Aria. If `aria` is not in the list, the user restarts Claude Code.
 
 ## Codex
 
-1. Run this command. Put the user's server URL in place of `<server URL>`:
+```bash
+codex mcp add aria --url <server URL>
+```
 
-   ```sh
-   codex mcp add aria --url <server URL>
-   ```
+This command adds Aria and starts the sign-in in the browser. If no browser window opens, run:
 
-   Codex then starts the sign-in, and a browser window opens. If no browser window opens, run `codex mcp login aria`.
-2. Tell the user to do these steps:
-   1. Sign in with the Microsoft work account.
-   2. On the page "Allow Codex to use Aria", click **Allow**.
-   3. Start a new Codex session, so that Codex loads Aria.
-3. Go to [Check the connection](#check-the-connection).
+```bash
+codex mcp login aria
+```
+
+The user signs in with the Microsoft work account and clicks **Allow** on "Allow Codex to use Aria". Then the user starts a new Codex session.
 
 ## Claude (claude.ai and the Claude apps)
 
 You cannot click in the user's settings, so give the user these steps. The names on the screen can be a little different.
 
-1. Open **Settings › Connectors**.
-2. Click **Add custom connector**.
-3. Name: `Aria`. URL: the server URL.
-4. Click **Add**, then **Connect** on the Aria connector.
-5. Sign in with the Microsoft work account, then click **Allow** on the page "Allow Claude to use Aria".
-6. In a new chat, turn on Aria in the tools menu.
-
-Then go to [Check the connection](#check-the-connection).
+1. Open **Settings › Connectors** and click **Add custom connector**.
+2. Name: `Aria`. URL: the server URL. Click **Add**.
+3. Click **Connect** on the Aria connector. Sign in with the Microsoft work account, then click **Allow**.
+4. In a new chat, turn on Aria in the tools menu.
 
 ## ChatGPT
 
 You cannot click in the user's settings, so give the user these steps. Custom connectors need a ChatGPT plan that allows them, and the names on the screen can be a little different.
 
 1. Open **Settings › Apps & Connectors**. If there is no way to add a connector, turn on **Developer mode** under **Advanced settings**.
-2. Click **Create** (or **Add custom connector**).
-3. Name: `Aria`. MCP server URL: the server URL. Authentication: **OAuth**.
-4. Save, then connect.
-5. Sign in with the Microsoft work account, then click **Allow** on the page "Allow ChatGPT to use Aria".
+2. Click **Create**. Name: `Aria`. MCP server URL: the server URL. Authentication: **OAuth**.
+3. Save, then connect. Sign in with the Microsoft work account, then click **Allow**.
+4. In a new chat, turn on Aria.
 
-Then go to [Check the connection](#check-the-connection).
+## Any other agent
 
-## Other MCP clients
+If your app is not listed above, add Aria with [add-mcp](https://www.npmjs.com/package/add-mcp), a tool that writes the MCP settings of the agents it finds on this computer:
 
-Add a remote MCP server with these settings:
+```bash
+npx add-mcp <server URL> --name aria -g
+```
 
-| Setting | Value |
-|---|---|
-| Name | `aria` |
-| Transport | Streamable HTTP |
-| URL | the server URL |
-| Authentication | OAuth 2.1 with dynamic client registration and PKCE |
-| Scope | `mcp` |
+It asks which agents to add Aria to; add `-y` to skip the questions. `-g` adds Aria for all projects. Then the user starts a new session and signs in with the Microsoft work account when the agent connects to Aria.
 
-Then start the sign-in in that client. The user signs in with the Microsoft work account and clicks **Allow**.
+If `add-mcp` does not support your agent, add Aria to the agent's MCP settings by hand:
+
+```json
+{
+  "mcpServers": {
+    "aria": {
+      "url": "<server URL>"
+    }
+  }
+}
+```
+
+Aria uses Streamable HTTP and OAuth 2.1 with dynamic client registration and PKCE. Its scope is `mcp`.
 
 ## Check the connection
 
-After the user clicked **Allow**, ask Aria one question that only reads data, for example:
+In the new session, after the sign-in, ask Aria one question that only reads data:
 
 > Using Aria, list my companies.
 
-If Aria answers, tell the user that Aria is connected. If it fails, show the user the exact error. Do not try to repair the connection with code.
+If Aria answers, Aria is connected. If it fails, show the user the exact error. Do not try to repair the connection with code.
 
 ## If something goes wrong
 
 | What you see | What to do |
 |---|---|
 | The browser does not open | Give the user the sign-in link that the app shows, to open by hand. |
-| "Access denied" or no Allow page | The user's account may not have access to Andrion. Tell the user to ask their Andrion administrator. |
-| A command is not found | The app may be out of date. Tell the user to update it, then run the step again. |
-| Aria is not in the list of tools | Restart the app or start a new session, then check again. |
+| "Access denied", or no Allow page | The user's account may not have access to Andrion. The user asks their Andrion administrator. |
+| A command is not found | The app may be out of date. The user updates it, then you run the step again. |
+| Aria is not in the list of tools | The user restarts the app or starts a new session. |
